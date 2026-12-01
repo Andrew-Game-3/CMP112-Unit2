@@ -152,9 +152,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d1feec872d5e5d54a9171b7988cf6cf1, type: 3}
   m_Name: 
   m_EditorClassIdentifier: '::'
-  camera: {fileID: 717770908}
   moveSpeed: 6
   jumpForce: 7
+  extraJumps: 1
+  camera: {fileID: 717770908}
   mouseSensititvity: 0.12
   cameraDistance: 5
   cameraHeight: 1.6

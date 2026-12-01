@@ -3,16 +3,21 @@ using UnityEngine.InputSystem;
 
 public class ThirdPersonController : MonoBehaviour
 {
-    public Transform camera;
+    private Rigidbody rb;
 
+    [Header("Movement")]
     public float moveSpeed = 6f;
     public float jumpForce = 7f;
+    [SerializeField] private int extraJumps = 1;
 
+    private int jumpsRemaining;
+
+    [Header("Camera Controls")]
+    public Transform camera;
     public float mouseSensititvity = 0.12f;
     public float cameraDistance = 5f;
     public float cameraHeight = 1.6f;
 
-    private Rigidbody rb;
     private float yaw;
     private float pitch;
 
@@ -73,15 +78,24 @@ public class ThirdPersonController : MonoBehaviour
         {
             x = x - 1f;
         }
-
+            
         return new Vector3(x, 0f, z).normalized;
     }
 
     void Jump()
     {
+        if(IsGrounded())
+        {
+            jumpsRemaining = extraJumps;
+        }
         if(Keyboard.current.spaceKey.wasPressedThisFrame && IsGrounded())
         {
             rb.AddForce(Vector3.up * jumpForce, ForceMode.Impulse);
+        }
+        else if (Keyboard.current.spaceKey.wasPressedThisFrame && jumpsRemaining > 0)
+        {
+            rb.AddForce(Vector3.up * jumpForce, ForceMode.Impulse);
+            jumpsRemaining = jumpsRemaining - 1;
         }
     }
 
