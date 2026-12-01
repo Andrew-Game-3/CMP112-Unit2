@@ -1,0 +1,112 @@
+using UnityEngine;
+using UnityEngine.InputSystem;
+
+public class ThirdPersonController : MonoBehaviour
+{
+    public Transform camera;
+
+    public float moveSpeed = 6f;
+    public float jumpForce = 7f;
+
+    public float mouseSensititvity = 0.12f;
+    public float cameraDistance = 5f;
+    public float cameraHeight = 1.6f;
+
+    private Rigidbody rb;
+    private float yaw;
+    private float pitch;
+
+    private void Awake()
+    {
+        rb = GetComponent<Rigidbody>();
+        //automatically hides mouse and puts it in middle of screen
+        Cursor.lockState = CursorLockMode.Locked;
+    }
+ 
+    void Update()
+    {
+        Look();
+        Jump();
+    }
+
+    private void FixedUpdate()
+    {
+        Move();
+    }
+
+    private void LateUpdate()
+    {
+        //late update stops camera looking jittery, as it is being updated after new player position is already decided
+        PositionCamera();
+    }
+
+    void Look()
+    {
+        //lets us find how far the mouse moved between each frame
+        Vector2 mouseDelta = Mouse.current.delta.ReadValue();
+        yaw = yaw + mouseDelta.x * mouseSensititvity;
+        pitch = pitch - mouseDelta.y * mouseSensititvity;
+        //limits how far the player can look up and down
+        pitch = Mathf.Clamp(pitch, -40f, 70f);
+
+        transform.rotation = Quaternion.Euler(0f, yaw, 0f);
+    }
+
+    Vector3 GetMovementInput()
+    {
+        var kb = Keyboard.current;
+
+        float x = 0f, z = 0f;
+        if(kb.wKey.isPressed)
+        {
+            z = z + 1f;
+        }
+        if (kb.sKey.isPressed)
+        {
+            z = z - 1f;
+        }
+        if (kb.dKey.isPressed)
+        {
+            x = x + 1f;
+        }
+        if (kb.aKey.isPressed)
+        {
+            x = x - 1f;
+        }
+
+        return new Vector3(x, 0f, z).normalized;
+    }
+
+    void Jump()
+    {
+        if(Keyboard.current.spaceKey.wasPressedThisFrame && IsGrounded())
+        {
+            rb.AddForce(Vector3.up * jumpForce, ForceMode.Impulse);
+        }
+    }
+
+    bool IsGrounded()
+    {
+        //figure out what this does
+        return Physics.Raycast(transform.position, Vector3.down, 1.1f);
+    }
+
+    void PositionCamera()
+    {
+        Quaternion cameraRotation = Quaternion.Euler(pitch, yaw, 0f);
+        Vector3 focusPoint = transform.position + Vector3.up * cameraHeight;
+
+        camera.position = focusPoint - cameraRotation * Vector3.forward * cameraDistance;
+        camera.rotation = cameraRotation;
+    }
+
+    void Move()
+    {
+        Vector3 input = GetMovementInput();
+        Vector3 moveDirection = transform.forward * input.z + transform.right * input.x;
+
+        Vector3 velocity = moveDirection * moveSpeed;
+        velocity.y = rb.linearVelocity.y;
+        rb.linearVelocity = velocity;
+    }
+}
