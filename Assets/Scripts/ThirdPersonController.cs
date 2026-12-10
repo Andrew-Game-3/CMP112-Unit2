@@ -1,8 +1,10 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
 
+[RequireComponent(typeof(Rigidbody))]
 public class ThirdPersonController : MonoBehaviour
 {
+
     private Rigidbody rb;
 
     [Header("Movement")]
@@ -84,17 +86,18 @@ public class ThirdPersonController : MonoBehaviour
 
     void Jump()
     {
-        if(IsGrounded())
+        //this web page helped make my double jump better https://discussions.unity.com/t/2d-jumping-and-doublejump-height/690565 as I swtiched from add froce
+        if (IsGrounded())
         {
             jumpsRemaining = extraJumps;
         }
         if(Keyboard.current.spaceKey.wasPressedThisFrame && IsGrounded())
         {
-            rb.AddForce(Vector3.up * jumpForce, ForceMode.Impulse);
+            rb.linearVelocity = Vector3.up * jumpForce;
         }
         else if (Keyboard.current.spaceKey.wasPressedThisFrame && jumpsRemaining > 0)
-        {
-            rb.AddForce(Vector3.up * jumpForce, ForceMode.Impulse);
+        {  
+            rb.linearVelocity = Vector3.up * jumpForce;
             jumpsRemaining = jumpsRemaining - 1;
         }
     }
